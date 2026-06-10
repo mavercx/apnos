@@ -1,5 +1,6 @@
 import { SCHEDULE } from "../data/schedule";
 import { getLog, setLog, todayKey, getTodayScheduleIndex } from "../utils/storage";
+import { getExerciseIllustration } from "../components/ExerciseIllustration";
 
 export default function TodayTab({ log, onLogUpdate }) {
   const schedIdx = getTodayScheduleIndex();
@@ -110,10 +111,15 @@ export default function TodayTab({ log, onLogUpdate }) {
             {today.exercises.map((ex) => {
               const isChecked = checked.includes(ex.id);
               return (
-                <button key={ex.id} onClick={() => toggle(ex.id)} style={{ background: isChecked ? "rgba(78,205,196,0.1)" : "rgba(255,255,255,0.04)", border: `1px solid ${isChecked ? "rgba(78,205,196,0.4)" : "rgba(255,255,255,0.08)"}`, borderRadius: 14, padding: "14px 16px", display: "flex", alignItems: "center", gap: 14, cursor: "pointer", textAlign: "left", transition: "all 0.2s", width: "100%" }}>
+                <button key={ex.id} onClick={() => toggle(ex.id)} style={{ background: isChecked ? "rgba(78,205,196,0.1)" : "rgba(255,255,255,0.04)", border: `1px solid ${isChecked ? "rgba(78,205,196,0.4)" : "rgba(255,255,255,0.08)"}`, borderRadius: 14, padding: "12px 14px", display: "flex", alignItems: "center", gap: 12, cursor: "pointer", textAlign: "left", transition: "all 0.2s", width: "100%" }}>
                   <div style={{ width: 22, height: 22, borderRadius: "50%", border: `2px solid ${isChecked ? "#4ECDC4" : "rgba(255,255,255,0.2)"}`, background: isChecked ? "#4ECDC4" : "transparent", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0, transition: "all 0.2s", color: "#081018", fontSize: 12, fontWeight: 700 }}>
                     {isChecked ? "✓" : ""}
                   </div>
+                  {getExerciseIllustration(ex.id) && (
+                    <div style={{ width: 56, height: 56, borderRadius: 10, background: "rgba(0,0,0,0.3)", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0, opacity: isChecked ? 0.4 : 1, transition: "opacity 0.2s" }}>
+                      {getExerciseIllustration(ex.id)}
+                    </div>
+                  )}
                   <div style={{ flex: 1 }}>
                     <p style={{ color: isChecked ? "rgba(255,255,255,0.5)" : "#fff", fontSize: 14, fontWeight: 600, margin: 0, textDecoration: isChecked ? "line-through" : "none", transition: "all 0.2s" }}>
                       {ex.name}

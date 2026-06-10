@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { FRENZEL_STEPS } from "../data/schedule";
 import { fmt } from "../utils/storage";
+import { getFrenzelIllustration } from "../components/ExerciseIllustration";
 
 export default function FrenzelTab() {
   const [activeStep, setActiveStep] = useState(null);
@@ -99,7 +100,13 @@ export default function FrenzelTab() {
           <div key={s.id} style={{ background: activeStep === i ? "rgba(78,205,196,0.06)" : "rgba(255,255,255,0.03)", border: `1px solid ${activeStep === i ? "rgba(78,205,196,0.25)" : "rgba(255,255,255,0.07)"}`, borderRadius: 14, padding: "16px" }}>
             <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", marginBottom: 8 }}>
               <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-                <span style={{ color: "#4ECDC4", fontSize: 20 }}>{s.icon}</span>
+                {getFrenzelIllustration(s.id) ? (
+                  <div style={{ width: 56, height: 56, borderRadius: 10, background: "rgba(0,0,0,0.3)", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
+                    {getFrenzelIllustration(s.id)}
+                  </div>
+                ) : (
+                  <span style={{ color: "#4ECDC4", fontSize: 20 }}>{s.icon}</span>
+                )}
                 <div>
                   <p style={{ color: "#fff", fontSize: 14, fontWeight: 600, margin: 0 }}>{s.title}</p>
                   <p style={{ color: "rgba(255,255,255,0.3)", fontSize: 11, margin: "2px 0 0", fontFamily: "'DM Mono', monospace" }}>{fmt(s.duration)}</p>

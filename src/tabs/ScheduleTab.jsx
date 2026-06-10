@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { SCHEDULE } from "../data/schedule";
 import { getTodayScheduleIndex, getDateKeyForIndex } from "../utils/storage";
+import { getExerciseIllustration } from "../components/ExerciseIllustration";
 
 export default function ScheduleTab({ log }) {
   const [selected, setSelected] = useState(null);
@@ -62,8 +63,15 @@ export default function ScheduleTab({ log }) {
                   {s.exercises.length > 0 && (
                     <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
                       {s.exercises.map((ex, j) => (
-                        <div key={ex.id} style={{ display: "flex", alignItems: "flex-start", gap: 10, padding: "10px 12px", background: "rgba(255,255,255,0.03)", borderRadius: 10 }}>
+                        <div key={ex.id} style={{ display: "flex", alignItems: "center", gap: 10, padding: "10px 12px", background: "rgba(255,255,255,0.03)", borderRadius: 10 }}>
                           <span style={{ color: "rgba(78,205,196,0.5)", fontSize: 11, fontFamily: "'DM Mono', monospace", minWidth: 18, paddingTop: 1 }}>{j + 1}.</span>
+                          {getExerciseIllustration(ex.id) && (
+                            <div style={{ width: 48, height: 48, borderRadius: 8, background: "rgba(0,0,0,0.3)", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
+                              <div style={{ transform: "scale(0.85)", transformOrigin: "center" }}>
+                                {getExerciseIllustration(ex.id)}
+                              </div>
+                            </div>
+                          )}
                           <div>
                             <p style={{ color: "#fff", fontSize: 13, fontWeight: 600, margin: 0 }}>{ex.name}</p>
                             <p style={{ color: "rgba(255,255,255,0.35)", fontSize: 11, margin: "3px 0 0", fontFamily: "'DM Mono', monospace" }}>
