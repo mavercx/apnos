@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <!-- Background -->
+  <rect width="512" height="512" rx="112" fill="#060e14"/>
+
+  <!-- Outer ring -->
+  <circle cx="256" cy="256" r="160" fill="none" stroke="url(#grad)" stroke-width="12" opacity="0.8"/>
+
+  <!-- Middle ring -->
+  <circle cx="256" cy="256" r="110" fill="none" stroke="url(#grad)" stroke-width="8" opacity="0.5"/>
+
+  <!-- Center dot -->
+  <circle cx="256" cy="256" r="48" fill="url(#grad)"/>
+
+  <!-- Inner dot -->
+  <circle cx="256" cy="256" r="20" fill="#060e14"/>
+
+  <!-- Gradient -->
+  <defs>
+    <linearGradient id="grad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#4ECDC4"/>
+      <stop offset="100%" stop-color="#45B7D1"/>
+    </linearGradient>
+  </defs>
+</svg>
