@@ -129,7 +129,19 @@ export default function ScheduleTab({ log }) {
                     </div>
                   )}
 
-                  {/* Exercise list */}
+                  {/* Warm Up — hanya untuk hari strength, tampil PERTAMA */}
+                  {s.hasWarmup && (
+                    <div style={{ marginBottom: 12 }}>
+                      <DrillSection title="WARM UP" icon="▲" items={WARMUP} accentColor="rgba(255,180,80,0.8)" />
+                    </div>
+                  )}
+
+                  {/* Divider */}
+                  {s.hasWarmup && s.exercises.length > 0 && (
+                    <div style={{ height: 1, background: "rgba(255,255,255,0.06)", marginBottom: 12 }} />
+                  )}
+
+                  {/* Exercise list — TENGAH */}
                   {s.exercises.length > 0 && (
                     <div style={{ display: "flex", flexDirection: "column", gap: 7 }}>
                       {s.exercises.map((ex, j) => (
@@ -154,10 +166,9 @@ export default function ScheduleTab({ log }) {
                     </div>
                   )}
 
-                  {/* Warm Up & Cool Down — hanya untuk hari strength */}
-                  {s.hasWarmup && (
-                    <div style={{ marginTop: 4, borderTop: "1px solid rgba(255,255,255,0.06)", paddingTop: 12 }}>
-                      <DrillSection title="WARM UP" icon="▲" items={WARMUP} accentColor="rgba(255,180,80,0.8)" />
+                  {/* Cool Down — TERAKHIR */}
+                  {s.hasCooldown && (
+                    <div style={{ marginTop: 12, borderTop: "1px solid rgba(255,255,255,0.06)", paddingTop: 12 }}>
                       <DrillSection title="COOL DOWN" icon="▼" items={COOLDOWN} accentColor="rgba(150,206,180,0.8)" />
                     </div>
                   )}

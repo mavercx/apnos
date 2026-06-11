@@ -21,14 +21,14 @@ function BottomNav({ tab, setTab }) {
       position: "fixed", bottom: 0, left: 0, right: 0,
       background: "rgba(8,16,24,0.97)", backdropFilter: "blur(20px)",
       borderTop: "1px solid rgba(78,205,196,0.15)",
-      display: "flex", zIndex: 100, maxWidth: 480, margin: "0 auto",
+      display: "flex", zIndex: 100, maxWidth: 480, margin: "0 auto", paddingBottom: "env(safe-area-inset-bottom, 8px)",
     }}>
       {NAV_ITEMS.map((item) => (
         <button
           key={item.id}
           onClick={() => setTab(item.id)}
           style={{
-            flex: 1, padding: "10px 0 12px", background: "none", border: "none",
+            flex: 1, padding: "12px 0 10px", background: "none", border: "none",
             cursor: "pointer", display: "flex", flexDirection: "column",
             alignItems: "center", gap: 3,
             color: tab === item.id ? "#4ECDC4" : "rgba(255,255,255,0.35)",
