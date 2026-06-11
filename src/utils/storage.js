@@ -1,132 +1,108 @@
-import { SCHEDULE } from "../data/schedule";
-
-// ─── Date helpers ────────────────────────────────────────────────
-export function dateKey(date) {
-  const y = date.getFullYear();
-  const m = String(date.getMonth() + 1).padStart(2, "0");
-  const d = String(date.getDate()).padStart(2, "0");
-  return `${y}-${m}-${d}`;
-}
-
-export function todayKey() {
-  return dateKey(new Date());
-}
-
-// Format seconds → mm:ss
-export function fmt(secs) {
-  const m = Math.floor(secs / 60);
-  const s = secs % 60;
-  return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
-}
-
-// ─── Schedule index helpers ───────────────────────────────────────
-// SCHEDULE[0] = Senin, [1] = Selasa, ..., [6] = Minggu
-// JS getDay(): 0=Sun, 1=Mon, ..., 6=Sat → remap to Mon=0..Sun=6
-export function getTodayScheduleIndex() {
-  const day = new Date().getDay(); // 0=Sun..6=Sat
-  return (day + 6) % 7; // Mon=0..Sun=6
-}
-
-export function getScheduleIndexForDate(date) {
-  const day = date.getDay();
-  return (day + 6) % 7;
-}
-
-// Returns the date string (YYYY-MM-DD) that corresponds to SCHEDULE[i]
-// relative to today's week (Mon–Sun)
-export function getDateKeyForIndex(scheduleIndex) {
-  const today = new Date();
-  const todayIdx = getTodayScheduleIndex(); // Mon=0
-  const diff = scheduleIndex - todayIdx;
-  const target = new Date(today);
-  target.setDate(today.getDate() + diff);
-  return dateKey(target);
-}
-
-// ─── Log persistence (localStorage) ──────────────────────────────
-const LOG_KEY = "apnos_log";
-
-export function getLog() {
+export const getLog = () => {
   try {
-    const raw = localStorage.getItem(LOG_KEY);
-    return raw ? JSON.parse(raw) : {};
+    return JSON.parse(localStorage.getItem("apnos_log") || "{}");
   } catch {
     return {};
   }
-}
+};
 
-export function setLog(log) {
-  try {
-    localStorage.setItem(LOG_KEY, JSON.stringify(log));
-  } catch {
-    // storage quota exceeded — silently ignore
-  }
-}
+export const setLog = (log) => {
+  localStorage.setItem("apnos_log", JSON.stringify(log));
+};
 
-// ─── Day status helpers ───────────────────────────────────────────
-export function isDayDone(log, dateStr) {
-  return Boolean(log[dateStr]?.done);
-}
+export const todayKey = () => new Date().toISOString().split("T")[0];
 
-// Returns the colour associated with the schedule type for that day
-export function dayColor(log, dateStr) {
-  const date = new Date(dateStr + "T00:00:00");
-  const idx = getScheduleIndexForDate(date);
-  const sched = SCHEDULE[idx];
-  if (!sched) return null;
-  if (sched.rest) return "#4a5568";
-  return sched.color || "#4ECDC4";
-}
+export const fmt = (s) =>
+  `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
 
-// ─── Calendar helper ──────────────────────────────────────────────
-// Returns array of YYYY-MM-DD strings for every day in the given month
-export function getDaysInMonth(year, month) {
-  const days = [];
-  const count = new Date(year, month + 1, 0).getDate();
-  for (let d = 1; d <= count; d++) {
-    const mm = String(month + 1).padStart(2, "0");
-    const dd = String(d).padStart(2, "0");
-    days.push(`${year}-${mm}-${dd}`);
-  }
-  return days;
-}
+// Maps JS getDay() (0=Sun) to SCHEDULE index (0=Sen)
+export const getTodayScheduleIndex = () => {
+  const map = [6, 0, 1, 2, 3, 4, 5]; // Sun→6(MIN), Mon→0(SEN), ...
+  return map[new Date().getDay()];
+};
 
-// ─── Streak calculator ────────────────────────────────────────────
-// Counts consecutive completed days going back from yesterday
-// (today doesn't break the streak if not yet done)
-export function calcStreak(log) {
+// Returns the date key for a given schedule index relative to today
+export const getDateKeyForIndex = (schedIdx) => {
+  const todayIdx = getTodayScheduleIndex();
+  const d = new Date();
+  d.setDate(d.getDate() + (schedIdx - todayIdx));
+  return d.toISOString().split("T")[0];
+};
+
+// Returns YYYY-MM-DD for a Date object
+export const dateKey = (d) => d.toISOString().split("T")[0];
+
+// Returns schedule index (0=SEN..6=MIN) for a given Date
+export const getScheduleIndexForDate = (d) => {
+  const map = [6, 0, 1, 2, 3, 4, 5];
+  return map[d.getDay()];
+};
+
+// Returns true if a given date is considered "done" in the log
+// Rest days count as done automatically (no action needed)
+import { SCHEDULE } from "../data/schedule";
+export const isDayDone = (log, dateStr) => {
+  const entry = log[dateStr];
+  if (!entry) return false;
+  // If marked done explicitly
+  if (entry.done) return true;
+  // Rest day: auto-counted as done if it's in the past or today
+  const d = new Date(dateStr + "T00:00:00");
+  const schedIdx = getScheduleIndexForDate(d);
+  const sched = SCHEDULE[schedIdx];
+  if (sched?.rest) return true;
+  return false;
+};
+
+// Calculate current streak: consecutive days done up to today
+export const calcStreak = (log) => {
   let streak = 0;
-  const today = dateKey(new Date());
-  const cursor = new Date();
-  cursor.setDate(cursor.getDate() - 1); // start from yesterday
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  const cursor = new Date(today);
 
-  while (true) {
+  // Walk backwards from today
+  for (let i = 0; i < 365; i++) {
     const key = dateKey(cursor);
-    if (key < "2020-01-01") break; // safety limit
-
-    const idx = getScheduleIndexForDate(cursor);
-    const sched = SCHEDULE[idx];
-
-    // Rest days don't break the streak but don't add to it either
-    if (sched?.rest) {
-      cursor.setDate(cursor.getDate() - 1);
-      continue;
-    }
-
-    if (isDayDone(log, key)) {
+    const done = isDayDone(log, key);
+    if (done) {
       streak++;
-      cursor.setDate(cursor.getDate() - 1);
     } else {
+      // If today isn't done yet, don't break streak — skip today only
+      if (i === 0) {
+        cursor.setDate(cursor.getDate() - 1);
+        continue;
+      }
       break;
     }
+    cursor.setDate(cursor.getDate() - 1);
   }
-
-  // If today is already done, count it too
-  if (isDayDone(log, today)) {
-    const todayIdx = getTodayScheduleIndex();
-    const todaySched = SCHEDULE[todayIdx];
-    if (!todaySched?.rest) streak++;
-  }
-
   return streak;
-}
+};
+
+// Get all days in a given month as YYYY-MM-DD strings
+export const getDaysInMonth = (year, month) => {
+  const days = [];
+  const d = new Date(year, month, 1);
+  while (d.getMonth() === month) {
+    days.push(dateKey(d));
+    d.setDate(d.getDate() + 1);
+  }
+  return days;
+};
+
+// Get display color for a log entry
+export const dayColor = (log, dateStr) => {
+  const d = new Date(dateStr + "T00:00:00");
+  const schedIdx = getScheduleIndexForDate(d);
+  const sched = SCHEDULE[schedIdx];
+  if (!sched) return null;
+  const entry = log[dateStr];
+  if (!entry && !sched.rest) return null;
+  if (sched.rest) return "#4a5568"; // gray for rest
+  if (entry?.done) {
+    if (sched.apnea) return "#45B7D1"; // blue for apnea
+    return "#4ECDC4"; // teal for strength
+  }
+  return null;
+};
